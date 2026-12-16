@@ -12,7 +12,7 @@
 
 ---
 
-## 📌 Contexto & Propósito del Repositorio
+## Contexto & Propósito del Repositorio
 
 El código fuente completo de producción de la plataforma opera en **[Club Atlético Roberts](https://www.clubatleticoroberts.com)** y en otros tenants de la plataforma, manteniéndose en repositorios privados por acuerdos comerciales y protección de propiedad intelectual.
 
@@ -20,7 +20,7 @@ El código fuente completo de producción de la plataforma opera en **[Club Atl�
 
 ---
 
-## ⚽ El Problema Real de los Clubes de Fútbol de Barrio
+## El Problema Real de los Clubes de Fútbol de Barrio
 
 Los sistemas tradicionales de gestión de socios (gimnasios, software contable genérico) fracasan en los clubes de barrio por tres razones estructurales:
 
@@ -33,7 +33,7 @@ Los sistemas tradicionales de gestión de socios (gimnasios, software contable g
 
 ---
 
-## 🏛️ Diagrama de Arquitectura del Sistema
+## Diagrama de Arquitectura del Sistema
 
 La plataforma desacopla la entrega estática en el Edge, el cómputo de backend en contenedores y el aislamiento de datos por schema:
 
@@ -76,11 +76,11 @@ flowchart LR
     GH -.->|Webhook Deploy| API
 ```
 
-> 📄 **Diagrama Interactivo Standalone:** Puedes ver el diagrama técnico en alta resolución compilado con **`stack-diagram`** (logos oficiales y fuentes vectoriales inlined) en [`docs/architecture.html`](docs/architecture.html).
+> **Diagrama Interactivo Standalone:** Puedes ver el diagrama técnico en alta resolución compilado con **`stack-diagram`** (logos oficiales y fuentes vectoriales inlined) en [`docs/architecture.html`](docs/architecture.html).
 
 ---
 
-## 💡 Decisiones Críticas de Ingeniería (Trade-Offs)
+## Decisiones Críticas de Ingeniería (Trade-Offs)
 
 ### 1. Multi-Tenancy por Schema y Protección contra Contaminación de Poolers
 * **El Enfoque:** Cada club/cliente opera en su propio schema de PostgreSQL (`club_a`, `entrenador_b`).
@@ -88,18 +88,18 @@ flowchart LR
 * **La Solución:** Implementación de `schema_translate_map={None: tenant_schema}` de SQLAlchemy 2.0. Las sentencias SQL se reescriben en tiempo de compilación (`SELECT ... FROM {tenant}.usuarios`) sin modificar el estado de la sesión de conexión.
 * **Seguridad Fail-Closed:** Toda solicitud entrante sin un claim `tenant` validado en el JWT es rechazada de inmediato (401/404) antes de tocar la base de datos.
 * **Librería propia y compartida:** la resolución de tenant vive en una librería versionada por tag que usan varios de mis proyectos (también un sistema de gestión y facturación para ISP).
-* 📂 *Ver código de ejemplo:* [`core-patterns/tenancy_resolver.py`](core-patterns/tenancy_resolver.py).
+* *Ver código de ejemplo:* [`core-patterns/tenancy_resolver.py`](core-patterns/tenancy_resolver.py).
 
 ### 2. Estado Societario Puro (Sin Redundancia Mutable)
 * **El Reto:** Guardar una columna `estado_socio = "deudor"` o `"regular"` genera inconsistencias cuando cambian las fechas o se aplican sanciones disciplinarias.
 * **La Solución:** El estado del socio es una **función pura determinística** evaluada en tiempo de ejecución:
   $$\text{Estado} = f(\text{fechas}, \text{sanciones}, \text{licencias}, \text{mes\_cubierto\_hasta}, \text{bajas\_formales})$$
-* 📂 *Ver código de ejemplo:* [`core-patterns/estatuto_engine.py`](core-patterns/estatuto_engine.py).
+* *Ver código de ejemplo:* [`core-patterns/estatuto_engine.py`](core-patterns/estatuto_engine.py).
 
 ### 3. Modelo Financiero Anti-inflación & Regularización Atómica (Plan de Regularización)
 * **Única Fuente de Verdad:** La deuda societaria **no se guarda en pesos nominales históricos**. La base de datos almacena únicamente la fecha `mes_cubierto_hasta`. La deuda exigible es calculada dinámicamente como $\text{meses adeudados} \times \text{valor cuota vigente}$.
 * **Moratoria sin romper invariantes:** Cuando un socio histórico se adhiere a una moratoria (paga $N$ cuotas adelantadas), la condonación del bache de deuda no ocurre al emitir la orden, sino de forma **estrictamente atómica** (`with_for_update`) al conciliarse el pago bancario. El puntero de cobertura salta secuencialmente garantizando la integridad contable.
-* 📂 *Ver código de ejemplo:* [`core-patterns/regularizacion_atomica.py`](core-patterns/regularizacion_atomica.py).
+* *Ver código de ejemplo:* [`core-patterns/regularizacion_atomica.py`](core-patterns/regularizacion_atomica.py).
 
 ### 4. Padrón Electoral de Asambleas con Antigüedad Determinística
 * El Estatuto Social exige 1 año de antigüedad como socio activo para votar en Asambleas Generales (Art. 34 inc. a).
@@ -134,7 +134,7 @@ flowchart LR
 
 ---
 
-## 🛠️ Stack Tecnológico
+## Stack Tecnológico
 
 | Capa | Tecnología | Justificación de Ingeniería |
 | :--- | :--- | :--- |
@@ -151,14 +151,14 @@ flowchart LR
 
 ---
 
-## ✅ Calidad
+## Calidad
 
 * **Más de 3.400 tests de backend** sobre PostgreSQL 16 descartable, y **E2E con Playwright** de los flujos críticos (login, cuota, reserva, tienda, pago familiar, importación del padrón, aislamiento entre tenants).
 * Auditoría de seguridad externa (diciembre 2026) con los hallazgos cerrados en código y tests.
 
 ---
 
-## 📂 Patrones de Código Destacados (`core-patterns/`)
+## Patrones de Código Destacados (`core-patterns/`)
 
 Para evaluar la calidad de código, arquitectura y tipado de la solución, puedes consultar las implementaciones desacopladas:
 
@@ -168,12 +168,7 @@ Para evaluar la calidad de código, arquitectura y tipado de la solución, puede
 
 ---
 
-## 👤 Autora
+Merlina Cabrera | Ingeniera en Computación (UNLP)
 
-**Merlina Cabrera**  
-Full Stack Developer & Software Architect  
-*Ingeniera en Computación (UNLP). Especializada en arquitectura backend, Python/FastAPI, TypeScript/React y diseño de sistemas complejos orientados a dominio (DDD).*
-
-* 🌐 Producción en vivo: [clubatleticoroberts.com](https://www.clubatleticoroberts.com)
-* 💼 LinkedIn: [linkedin.com/in/merlina-cabrera](https://www.linkedin.com/in/merlina-cabrera)
-* 🐙 GitHub: [@merlinaCabrera](https://github.com/merlinaCabrera)
+LinkedIn: [linkedin.com/in/merlina-cabrera](https://www.linkedin.com/in/merlina-cabrera)  
+GitHub: [@merlinaCabrera](https://github.com/merlinaCabrera)
